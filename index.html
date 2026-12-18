@@ -1,0 +1,1681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Wishmark — Spoiler-Free Birthday Lists (Interactive Demo)</title>
+  <meta name="description" content="Interactive Quiet Luxury Atelier demo for Wishmark: test the Creator iOS App and Zero-Login Safari Guest Card side by side." />
+  <link rel="icon" type="image/png" href="./icon-mark-4.png" />
+  <link rel="apple-touch-icon" href="./icon-mark-4.png" />
+  <meta property="og:title" content="Wishmark — Spoiler-Free Birthday Lists" />
+  <meta property="og:description" content="A quiet, spoiler-free birthday wishlist. Zero-login Safari guest claiming with server-enforced Surprise Mode." />
+  <meta property="og:image" content="./icon-mark-4.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --travertine: #F5F2EC;
+      --ivory: #FAF8F4;
+      --limestone: #E7E1D6;
+      --ink: #111110;
+      --stone: #5A554E;
+      --champagne: #A6895B;
+      --cypress: #244234;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--travertine);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--travertine);
+    }
+
+    /* Sticky Top Mode Switcher */
+    .demo-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(245, 242, 236, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--limestone);
+      padding: 12px 16px 14px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--limestone);
+    }
+    .brand-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .demo-badge {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--stone);
+      border: 1px solid var(--limestone);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--ivory);
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--limestone);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .mode-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--stone);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .mode-btn.active {
+      background: var(--ink);
+      color: var(--ivory);
+    }
+
+    /* Main Content */
+    .main-view {
+      flex: 1;
+      padding: 20px 18px 96px;
+    }
+    .hidden { display: none !important; }
+
+    .eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--stone);
+      margin: 0 0 6px;
+    }
+    .serif-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.08;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    .subline {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--stone);
+      margin: 0 0 18px;
+    }
+
+    /* Edit Selector Pills */
+    .edit-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+    }
+    .edit-chip {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--stone);
+      background: var(--ivory);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+    }
+    .edit-chip.active {
+      background: var(--ink);
+      color: var(--ivory);
+      border-color: var(--ink);
+    }
+    .edit-chip-title {
+      display: block;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+    .edit-chip-meta {
+      display: block;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    /* Surprise Protection Bar & Spoiler Mode Picker */
+    .surprise-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      border-left: 3px solid var(--champagne);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .surprise-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .surprise-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cypress);
+    }
+
+    .spoiler-card {
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .spoiler-segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--stone);
+      background: var(--travertine);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--ivory);
+      border-color: var(--ink);
+    }
+    .spoiler-helper {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--stone);
+      margin: 10px 0 0;
+    }
+
+    /* Action Bar */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .btn-primary {
+      min-height: 48px;
+      width: 100%;
+      background: var(--ink);
+      color: var(--ivory);
+      border: 1px solid var(--ink);
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0 14px;
+    }
+    .btn-outline {
+      min-height: 48px;
+      width: 100%;
+      background: var(--ivory);
+      color: var(--ink);
+      border: 1px solid var(--stone);
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0 14px;
+    }
+    .btn-compact {
+      min-height: 44px;
+      font-size: 11px;
+    }
+
+    /* Reveal Banner */
+    .reveal-banner {
+      background: var(--ink);
+      color: var(--ivory);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .reveal-banner h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+      margin: 0 0 6px;
+      color: var(--ivory);
+    }
+    .reveal-banner p {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--limestone);
+      margin: 0 0 14px;
+    }
+    .btn-champagne-dark {
+      min-height: 44px;
+      width: 100%;
+      background: transparent;
+      color: #D7C29B;
+      border: 1px solid var(--champagne);
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Wish Cards (Museum-Plate Tonal) */
+    .wish-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wish-card {
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .plate {
+      height: 108px;
+      background: linear-gradient(145deg, #EFEAE0 0%, #E5DFD3 100%);
+      border-bottom: 1px solid var(--limestone);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      position: relative;
+    }
+    .plate-index {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      font-style: italic;
+      color: var(--stone);
+      opacity: 0.55;
+    }
+    .plate-monogram {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+      color: var(--ink);
+      box-shadow: 0 6px 18px rgba(17, 17, 16, 0.06);
+    }
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tag-pill {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--stone);
+      border-radius: 999px;
+      color: var(--ink);
+    }
+    .tag-cat {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--stone);
+    }
+    .wish-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.18;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .wish-note {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--stone);
+      margin: 0 0 12px;
+    }
+    .card-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--limestone);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reserved-pill {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cypress);
+      color: var(--ivory);
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0 14px;
+      text-align: center;
+    }
+    .guest-note-box {
+      font-size: 12.5px;
+      color: var(--stone);
+      background: var(--travertine);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .store-link {
+      font-size: 12.5px;
+      color: var(--stone);
+      text-decoration: none;
+      text-align: center;
+      padding: 4px 0;
+    }
+    .store-link:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Confirmation & Magic Link Card */
+    .confirm-card {
+      margin-top: 18px;
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      border-left: 3px solid var(--champagne);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .confirm-card h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 26px;
+      font-weight: 500;
+      margin: 0 0 6px;
+    }
+    .confirm-card p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--stone);
+      margin: 0 0 12px;
+    }
+    .magic-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .magic-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--stone);
+      border-radius: 8px;
+      background: var(--travertine);
+      color: var(--ink);
+      font-size: 11.5px;
+    }
+
+    /* Quiet Safari Footer */
+    .safari-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--limestone);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .ics-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--stone);
+      border-radius: 999px;
+      background: var(--ivory);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .viral-line { font-size: 13px; color: var(--stone); margin: 4px 0 0; }
+    .viral-cta {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .report-link {
+      background: none;
+      border: none;
+      color: var(--stone);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    /* Bottom iOS Tab Bar */
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: rgba(250, 248, 244, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--limestone);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 6px 16px calc(8px + env(safe-area-inset-bottom));
+      z-index: 35;
+    }
+    .tab-btn {
+      min-height: 48px;
+      background: none;
+      border: none;
+      color: var(--stone);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .tab-btn.active {
+      color: var(--ink);
+    }
+    .tab-accent {
+      width: 20px;
+      height: 2px;
+      background: transparent;
+      border-radius: 2px;
+    }
+    .tab-btn.active .tab-accent {
+      background: var(--champagne);
+    }
+
+    /* Sheets / Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 16, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--ivory);
+      border: 1px solid var(--limestone);
+      border-radius: 18px;
+      padding: 22px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .sheet h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      margin: 0 0 6px;
+    }
+    .field-label {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--stone);
+      margin: 14px 0 6px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--stone);
+      border-radius: 10px;
+      background: var(--travertine);
+      color: var(--ink);
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .textarea { min-height: 84px; resize: vertical; }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 0;
+      font-size: 13px;
+      color: var(--stone);
+      line-height: 1.4;
+    }
+    .helper-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--stone);
+      margin: 10px 0 16px;
+    }
+    .fallback-notice {
+      background: var(--travertine);
+      border-left: 3px solid var(--champagne);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-top: 10px;
+    }
+    .sample-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sample-pill {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stone);
+      background: var(--travertine);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 80;
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Thank-you row */
+    .ty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--limestone);
+    }
+    .thanked-chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--cypress);
+      background: var(--cypress);
+      color: var(--ivory);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="demo-chrome">
+      <div class="brand-row">
+        <div class="brand-lockup">
+          <img class="brand-icon" src="./icon-mark-4.png" alt="Wishmark house mark" />
+          <span class="brand-name">Wishmark</span>
+        </div>
+        <span class="demo-badge">Atelier Interactive</span>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Demo mode">
+        <button id="mode-creator" class="mode-btn active" role="tab" aria-selected="true">Creator iOS App</button>
+        <button id="mode-guest" class="mode-btn" role="tab" aria-selected="false">Safari Guest Card</button>
+      </div>
+    </header>
+
+    <!-- CREATOR iOS APP VIEW -->
+    <main id="creator-view" class="main-view">
+      <!-- EDITS TAB -->
+      <section id="tab-edits">
+        <div id="edit-switcher" class="edit-switcher"></div>
+
+        <p id="creator-eyebrow" class="eyebrow"></p>
+        <h1 id="creator-title" class="serif-title"></h1>
+        <p id="creator-sub" class="subline"></p>
+
+        <div id="surprise-bar" class="surprise-bar">
+          <span id="surprise-label" class="surprise-pill"></span>
+          <span id="surprise-count" class="surprise-count"></span>
+        </div>
+
+        <div class="spoiler-card">
+          <span class="eyebrow" style="margin:0;">Spoiler Mode (Live Sync)</span>
+          <div class="spoiler-segments">
+            <button type="button" class="seg-btn" data-mode="fullSurprise">Full Surprise</button>
+            <button type="button" class="seg-btn" data-mode="countOnly">Count Only</button>
+            <button type="button" class="seg-btn" data-mode="organizerView">Organizer View</button>
+          </div>
+          <p id="spoiler-helper" class="spoiler-helper"></p>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="open-add-btn" class="btn-primary">+ Add Gift</button>
+          <button type="button" id="share-link-btn" class="btn-outline">Share Private Link</button>
+        </div>
+
+        <div id="reveal-banner" class="reveal-banner">
+          <h3>Happy belated. Ready to see who picked what?</h3>
+          <p>Reveal your gift givers to keep track of thank-you notes—included free with every edit.</p>
+          <button type="button" id="reveal-btn" class="btn-champagne-dark">Reveal Gift Givers</button>
+        </div>
+
+        <div id="creator-wish-grid" class="wish-grid"></div>
+      </section>
+
+      <!-- GIFTS TAB -->
+      <section id="tab-gifts" class="hidden">
+        <p class="eyebrow">SHARED WITH YOU</p>
+        <h1 class="serif-title">Gifts</h1>
+        <p class="subline">Edits shared with you and gifts you’ve reserved in Safari appear here.</p>
+        <div id="gifts-list" class="wish-grid"></div>
+      </section>
+    </main>
+
+    <!-- ZERO-LOGIN SAFARI GUEST CARD VIEW -->
+    <main id="guest-view" class="main-view hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <span class="eyebrow" style="margin:0;">SAFARI · ZERO LOGIN</span>
+        <button type="button" id="guest-switch-edit" class="sample-pill">Switch Edit</button>
+      </div>
+
+      <p id="guest-eyebrow" class="eyebrow"></p>
+      <h1 id="guest-title" class="serif-title"></h1>
+      <p id="guest-subline" class="subline"></p>
+
+      <div id="guest-wish-grid" class="wish-grid"></div>
+
+      <section id="guest-confirm-card" class="confirm-card hidden" aria-live="polite">
+        <h3>Reserved for you.</h3>
+        <p id="guest-confirm-body"></p>
+        <p>Changed your mind? You can release this gift anytime from this browser or with your private link.</p>
+        <div class="magic-row">
+          <input id="magic-link-box" class="magic-input" readonly />
+          <button type="button" id="copy-magic-btn" class="btn-outline btn-compact" style="width:auto;">Copy</button>
+        </div>
+        <button type="button" id="release-last-btn" class="btn-outline btn-compact">Release Reservation</button>
+      </section>
+
+      <footer class="safari-footer">
+        <button type="button" id="download-ics-btn" class="ics-btn"></button>
+        <p class="viral-line">A calmer way to share a birthday list.</p>
+        <button type="button" id="viral-create-btn" class="viral-cta">Create your own birthday edit →</button>
+        <button type="button" id="open-report-btn" class="report-link">Report this list</button>
+      </footer>
+    </main>
+
+    <!-- iOS BOTTOM TAB BAR (CREATOR MODE ONLY) -->
+    <nav id="ios-tabbar" class="ios-tabbar" aria-label="Primary tabs">
+      <button type="button" id="nav-edits" class="tab-btn active">
+        <span>Edits</span>
+        <span class="tab-accent"></span>
+      </button>
+      <button type="button" id="nav-gifts" class="tab-btn">
+        <span>Gifts</span>
+        <span class="tab-accent"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ADD GIFT SHEET (2.5s AUTO-FILL / MANUAL FALLBACK) -->
+  <div id="add-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="add-sheet-title">
+    <div class="sheet">
+      <h3 id="add-sheet-title">Save to Wishmark</h3>
+      <p class="wish-note" style="margin-bottom:8px;">Paste any store link for 1-tap auto-fill, or test the 2.5s manual fallback.</p>
+      <label class="field-label" for="add-url">Product Link (optional)</label>
+      <input id="add-url" class="input" placeholder="https://..." />
+      <div class="sample-pills">
+        <button type="button" class="sample-pill" data-sample="lelabo">Try Auto-Fill (Le Labo)</button>
+        <button type="button" class="sample-pill" data-sample="blocked">Try 2.5s Blocked Fallback</button>
+      </div>
+      <div id="fetch-status" class="helper-text hidden">Fetching details…</div>
+      <div id="fallback-box" class="fallback-notice hidden">
+        We couldn’t pull the page details automatically. Add a title below—your link is already attached.
+      </div>
+      <form id="add-form">
+        <label class="field-label" for="add-title">Title</label>
+        <input id="add-title" class="input" required placeholder="What is it? (e.g., Linen throw, ceramic mug)" />
+        <label class="field-label" for="add-note">Size, color, or note (optional)</label>
+        <input id="add-note" class="input" placeholder="Size, color, or a quick note" />
+        <label class="check-row">
+          <input id="add-always" type="checkbox" />
+          <span>Always Welcome (allow multiple guests to gift this)</span>
+        </label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+          <button type="submit" class="btn-primary">Save Wish</button>
+          <button type="button" id="cancel-add-btn" class="btn-outline btn-compact">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RESERVE GIFT SHEET -->
+  <div id="reserve-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="reserve-sheet-title">
+    <div class="sheet">
+      <h3 id="reserve-sheet-title">Reserve this gift</h3>
+      <p id="reserve-recap" class="wish-note"></p>
+      <form id="reserve-form">
+        <label class="field-label" for="guest-name-input">Your name</label>
+        <input id="guest-name-input" class="input" required placeholder="First name (e.g., Aunt Elena)" />
+        <label class="field-label" for="guest-note-input">Optional note</label>
+        <input id="guest-note-input" class="input" placeholder="e.g., Bringing it to dinner" />
+        <label class="check-row">
+          <input id="guest-opt-in" type="checkbox" checked />
+          <span id="guest-opt-label"></span>
+        </label>
+        <p id="reserve-helper" class="helper-text"></p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="submit" class="btn-primary">Confirm Reservation</button>
+          <button type="button" id="cancel-reserve-btn" class="btn-outline btn-compact">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- THANK YOU COMPOSER SHEET -->
+  <div id="ty-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="ty-sheet-title">
+    <div class="sheet">
+      <h3 id="ty-sheet-title">Text Thank You</h3>
+      <p id="ty-recipient" class="wish-note"></p>
+      <label class="field-label" for="ty-message">Pre-filled Message</label>
+      <textarea id="ty-message" class="textarea"></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+        <button type="button" id="ty-send-btn" class="btn-primary">Send &amp; Mark Thanked</button>
+        <button type="button" id="ty-cancel-btn" class="btn-outline btn-compact">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT LIST SHEET -->
+  <div id="report-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title">
+    <div class="sheet">
+      <h3 id="report-sheet-title">Report this list</h3>
+      <p class="wish-note">Tell us what’s wrong. We review reports within 24 hours.</p>
+      <form id="report-form">
+        <label class="field-label" for="report-reason">Reason</label>
+        <select id="report-reason" class="select">
+          <option>Offensive content</option>
+          <option>Spam or scam</option>
+          <option>Impersonation</option>
+          <option>Something else</option>
+        </select>
+        <label class="field-label" for="report-details">Details (optional)</label>
+        <input id="report-details" class="input" placeholder="Add details (optional)" />
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+          <button type="submit" class="btn-primary">Submit Report</button>
+          <button type="button" id="cancel-report-btn" class="btn-outline btn-compact">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SPOILER_HELPERS = {
+        fullSurprise: "Reserved gifts stay completely hidden until your birthday.",
+        countOnly: "See how many gifts are spoken for—never which ones or by whom.",
+        organizerView: "See every reservation and guest name so you can coordinate easily."
+      };
+
+      const state = {
+        mode: "creator", // "creator" | "guest"
+        tab: "edits",    // "edits" | "gifts"
+        activeEditId: "maya-32",
+        lastGuestClaim: null,
+        edits: [
+          {
+            id: "maya-32",
+            slug: "maya32atelier",
+            title: "Maya’s Thirty-Second",
+            honoree: "Maya",
+            eyebrow: "EDITION NO. 32 · MAY 18",
+            audience: "For Me",
+            birthdayDate: "2026-05-18",
+            spoilerMode: "fullSurprise",
+            revealed: false,
+            items: [
+              {
+                id: "m1",
+                title: "Diptyque Baies Candle 600g",
+                store: "diptyqueparis.com",
+                url: "https://www.diptyqueparis.com",
+                note: "Black ceramic vessel",
+                category: "Home",
+                monogram: "D",
+                mostWanted: true,
+                alwaysWelcome: false,
+                claim: null
+              },
+              {
+                id: "m2",
+                title: "Rimowa Essential Cabin",
+                store: "rimowa.com",
+                url: "https://www.rimowa.com",
+                note: "Matte Black · polycarbonate carry-on",
+                category: "Travel",
+                monogram: "R",
+                mostWanted: false,
+                alwaysWelcome: false,
+                claim: {
+                  id: "clm_sam_01",
+                  guestName: "Sam",
+                  note: "Already wrapped in linen paper",
+                  thankYouOptIn: true,
+                  byCurrentBrowser: false,
+                  thanked: false,
+                  releaseUrl: "https://wishmark.app/e/maya32atelier?release=1&token=hm_sam_01"
+                }
+              },
+              {
+                id: "m3",
+                title: "Omakase at n/naka",
+                store: "n-naka.com",
+                url: "https://n-naka.com",
+                note: "Evening seating for two",
+                category: "Experience",
+                monogram: "N",
+                mostWanted: false,
+                alwaysWelcome: false,
+                claim: null
+              },
+              {
+                id: "m4",
+                title: "Byredo Blanche 100ml",
+                store: "byredo.com",
+                url: "https://www.byredo.com",
+                note: "Eau de Parfum",
+                category: "Fragrance",
+                monogram: "B",
+                mostWanted: false,
+                alwaysWelcome: false,
+                claim: null
+              },
+              {
+                id: "m5",
+                title: "Single-Origin Espresso Beans",
+                store: "seycoffee.com",
+                url: "https://www.seycoffee.com",
+                note: "Whole bean, washed light roast",
+                category: "Pantry",
+                monogram: "S",
+                mostWanted: false,
+                alwaysWelcome: true,
+                claims: []
+              }
+            ]
+          },
+          {
+            id: "leo-8",
+            slug: "leo8family",
+            title: "Leo’s Eighth Birthday",
+            honoree: "Leo",
+            eyebrow: "FAMILY BIRTHDAYS · OCT 12",
+            audience: "For Someone Else",
+            birthdayDate: "2026-10-12",
+            spoilerMode: "organizerView",
+            revealed: false,
+            items: [
+              {
+                id: "l1",
+                title: "Wooden Architecture Block Set",
+                store: "kapla.com",
+                url: "https://www.kapla.com",
+                note: "Natural pine 200-piece studio box",
+                category: "Play",
+                monogram: "K",
+                mostWanted: true,
+                alwaysWelcome: false,
+                claim: {
+                  id: "clm_elena_01",
+                  guestName: "Aunt Elena",
+                  note: "Bringing on Sunday afternoon",
+                  thankYouOptIn: true,
+                  byCurrentBrowser: false,
+                  thanked: false,
+                  releaseUrl: "https://wishmark.app/e/leo8family?release=1&token=hm_elena_01"
+                }
+              },
+              {
+                id: "l2",
+                title: "Illustrated World Atlas",
+                store: "bookshop.org",
+                url: "https://bookshop.org",
+                note: "Hardcover edition",
+                category: "Books",
+                monogram: "A",
+                mostWanted: false,
+                alwaysWelcome: false,
+                claim: null
+              },
+              {
+                id: "l3",
+                title: "Youth Match Soccer Ball (Size 4)",
+                store: "adidas.com",
+                url: "https://www.adidas.com",
+                note: "White and deep forest colorway",
+                category: "Sports",
+                monogram: "S",
+                mostWanted: false,
+                alwaysWelcome: false,
+                claim: null
+              }
+            ]
+          }
+        ]
+      };
+
+      const byId = (id) => document.getElementById(id);
+      let activeReserveItemId = null;
+      let activeThankYouItemId = null;
+      let fetchTimer = null;
+
+      function currentEdit() {
+        return state.edits.find((e) => e.id === state.activeEditId) || state.edits[0];
+      }
+
+      function showToast(msg) {
+        const t = byId("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function countReserved(edit) {
+        return edit.items.filter((it) => (it.alwaysWelcome ? it.claims.length > 0 : Boolean(it.claim))).length;
+      }
+
+      function render() {
+        const edit = currentEdit();
+        const isCreator = state.mode === "creator";
+
+        byId("mode-creator").classList.toggle("active", isCreator);
+        byId("mode-guest").classList.toggle("active", !isCreator);
+        byId("creator-view").classList.toggle("hidden", !isCreator);
+        byId("guest-view").classList.toggle("hidden", isCreator);
+        byId("ios-tabbar").classList.toggle("hidden", !isCreator);
+
+        if (isCreator) {
+          byId("nav-edits").classList.toggle("active", state.tab === "edits");
+          byId("nav-gifts").classList.toggle("active", state.tab === "gifts");
+          byId("tab-edits").classList.toggle("hidden", state.tab !== "edits");
+          byId("tab-gifts").classList.toggle("hidden", state.tab !== "gifts");
+          if (state.tab === "edits") renderCreatorEdit(edit);
+          else renderGiftsTab();
+        } else {
+          renderGuestCard(edit);
+        }
+      }
+
+      function renderCreatorEdit(edit) {
+        // Edit switcher
+        byId("edit-switcher").innerHTML = state.edits
+          .map(
+            (e) =>
+              '<button type="button" class="edit-chip ' +
+              (e.id === edit.id ? "active" : "") +
+              '" data-select-edit="' +
+              e.id +
+              '"><span class="edit-chip-title">' +
+              e.title +
+              '</span><span class="edit-chip-meta">' +
+              e.audience +
+              "</span></button>"
+          )
+          .join("");
+
+        document.querySelectorAll("[data-select-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeEditId = btn.getAttribute("data-select-edit");
+            state.lastGuestClaim = null;
+            render();
+          });
+        });
+
+        byId("creator-eyebrow").textContent = edit.eyebrow;
+        byId("creator-title").textContent = edit.title;
+        byId("creator-sub").textContent =
+          edit.audience === "For Someone Else"
+            ? "Manage a family member’s birthday list—see what’s reserved at a glance."
+            : "Reservations stay hidden based on your surprise setting.";
+
+        const reservedCount = countReserved(edit);
+        const total = edit.items.length;
+
+        if (edit.revealed) {
+          byId("surprise-label").textContent = "✦ GIFT GIVERS REVEALED";
+          byId("surprise-count").textContent = reservedCount + " of " + total + " reserved";
+        } else if (edit.spoilerMode === "fullSurprise") {
+          byId("surprise-label").textContent = "🔒 SURPRISE PROTECTED";
+          byId("surprise-count").textContent = "Hidden until birthday";
+        } else if (edit.spoilerMode === "countOnly") {
+          byId("surprise-label").textContent = "🔒 COUNT ONLY";
+          byId("surprise-count").textContent = reservedCount + " of " + total + " spoken for";
+        } else {
+          byId("surprise-label").textContent = "ORGANIZER VIEW";
+          byId("surprise-count").textContent = reservedCount + " of " + total + " reserved";
+        }
+
+        document.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-mode") === edit.spoilerMode);
+        });
+        byId("spoiler-helper").textContent = SPOILER_HELPERS[edit.spoilerMode];
+
+        // Reveal banner shows when not yet revealed and not Organizer View
+        byId("reveal-banner").classList.toggle(
+          "hidden",
+          edit.revealed || edit.spoilerMode === "organizerView"
+        );
+
+        const showClaimDetails = edit.revealed || edit.spoilerMode === "organizerView";
+
+        byId("creator-wish-grid").innerHTML = edit.items
+          .map((it, idx) => {
+            const num = String(idx + 1).padStart(2, "0");
+            const tags = [];
+            if (it.mostWanted) tags.push('<span class="tag-pill">Most Wanted</span>');
+            if (it.alwaysWelcome) tags.push('<span class="tag-pill">Always Welcome</span>');
+            if (it.category) tags.push('<span class="tag-cat">' + it.category + "</span>");
+
+            let statusHtml = "";
+            if (showClaimDetails) {
+              if (it.alwaysWelcome) {
+                if (it.claims.length > 0) {
+                  statusHtml =
+                    '<div class="reserved-pill">✓ ' +
+                    it.claims.length +
+                    " RESERVED (" +
+                    it.claims.map((c) => c.guestName.toUpperCase()).join(", ") +
+                    ")</div>";
+                }
+              } else if (it.claim) {
+                const who =
+                  it.claim.thankYouOptIn || edit.spoilerMode === "organizerView"
+                    ? it.claim.guestName
+                    : "A guest";
+                statusHtml = '<div class="reserved-pill">✓ RESERVED BY ' + who.toUpperCase() + "</div>";
+                if (it.claim.note) {
+                  statusHtml += '<div class="guest-note-box">Note: “' + it.claim.note + "”</div>";
+                }
+                if (edit.revealed) {
+                  statusHtml +=
+                    '<div class="ty-row"><span class="tag-cat">Thank-you note</span>' +
+                    (it.claim.thanked
+                      ? '<button type="button" class="thanked-chip" data-toggle-thanked="' +
+                        it.id +
+                        '">✓ Thanked</button>'
+                      : '<button type="button" class="btn-outline btn-compact" style="width:auto;" data-open-ty="' +
+                        it.id +
+                        '">Text Thank You</button>') +
+                    "</div>";
+                }
+              }
+            }
+
+            return (
+              '<article class="wish-card">' +
+              '<div class="plate"><span class="plate-index">' +
+              num +
+              '</span><div class="plate-monogram">' +
+              it.monogram +
+              "</div></div>" +
+              '<div class="card-body">' +
+              '<div class="tag-row">' +
+              tags.join("") +
+              "</div>" +
+              '<h2 class="wish-title">' +
+              it.title +
+              "</h2>" +
+              (it.note ? '<p class="wish-note">' + it.note + "</p>" : "") +
+              '<div class="card-foot">' +
+              statusHtml +
+              (it.url
+                ? '<a class="store-link" href="' +
+                  it.url +
+                  '" target="_blank" rel="noopener noreferrer">View at ' +
+                  it.store +
+                  " ↗</a>"
+                : "") +
+              "</div></div></article>"
+            );
+          })
+          .join("");
+
+        document.querySelectorAll("[data-open-ty]").forEach((btn) => {
+          btn.addEventListener("click", () => openThankYou(btn.getAttribute("data-open-ty")));
+        });
+        document.querySelectorAll("[data-toggle-thanked]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const it = edit.items.find((x) => x.id === btn.getAttribute("data-toggle-thanked"));
+            if (it && it.claim) {
+              it.claim.thanked = !it.claim.thanked;
+              render();
+            }
+          });
+        });
+      }
+
+      function renderGiftsTab() {
+        const myClaims = [];
+        for (const e of state.edits) {
+          for (const it of e.items) {
+            if (!it.alwaysWelcome && it.claim && it.claim.byCurrentBrowser) {
+              myClaims.push({ edit: e, item: it, claim: it.claim });
+            }
+            if (it.alwaysWelcome) {
+              for (const c of it.claims) {
+                if (c.byCurrentBrowser) myClaims.push({ edit: e, item: it, claim: c });
+              }
+            }
+          }
+        }
+
+        if (myClaims.length === 0) {
+          byId("gifts-list").innerHTML =
+            '<div class="wish-card"><div class="card-body">' +
+            '<h2 class="wish-title">No shared edits yet.</h2>' +
+            '<p class="wish-note">Tap “Safari Guest Card” above and reserve a gift—it will sync here automatically.</p>' +
+            '<button type="button" id="jump-guest-btn" class="btn-primary">Open Safari Guest Card</button>' +
+            "</div></div>";
+          byId("jump-guest-btn").addEventListener("click", () => {
+            state.mode = "guest";
+            render();
+          });
+          return;
+        }
+
+        byId("gifts-list").innerHTML = myClaims
+          .map(
+            (entry) =>
+              '<article class="wish-card"><div class="card-body">' +
+              '<p class="eyebrow">' +
+              entry.edit.title +
+              "</p>" +
+              '<h2 class="wish-title">' +
+              entry.item.title +
+              "</h2>" +
+              '<div class="card-foot">' +
+              '<div class="reserved-pill">✓ RESERVED BY YOU (' +
+              entry.claim.guestName.toUpperCase() +
+              ")</div>" +
+              '<button type="button" class="btn-outline btn-compact" data-release-gift="' +
+              entry.edit.id +
+              ":" +
+              entry.item.id +
+              ":" +
+              entry.claim.id +
+              '">Release Reservation</button>' +
+              "</div></div></article>"
+          )
+          .join("");
+
+        document.querySelectorAll("[data-release-gift]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [eId, iId, cId] = btn.getAttribute("data-release-gift").split(":");
+            releaseClaim(eId, iId, cId);
+          });
+        });
+      }
+
+      function renderGuestCard(edit) {
+        byId("guest-eyebrow").textContent = edit.eyebrow + " · BIRTHDAY EDIT";
+        byId("guest-title").textContent = edit.title;
+        byId("guest-subline").textContent =
+          edit.spoilerMode === "organizerView"
+            ? "Reserve any gift below—no app or login needed. Marking an item helps everyone avoid duplicates."
+            : "Reserve any gift below—no app or login needed. " + edit.honoree + " won’t see what you pick.";
+
+        byId("download-ics-btn").textContent = "Add " + edit.honoree + "’s birthday to Calendar";
+
+        byId("guest-wish-grid").innerHTML = edit.items
+          .map((it, idx) => {
+            const num = String(idx + 1).padStart(2, "0");
+            const tags = [];
+            if (it.mostWanted) tags.push('<span class="tag-pill">Most Wanted</span>');
+            if (it.alwaysWelcome) tags.push('<span class="tag-pill">Always Welcome</span>');
+            if (it.category) tags.push('<span class="tag-cat">' + it.category + "</span>");
+
+            let actionHtml = "";
+            if (!it.alwaysWelcome && it.claim) {
+              const label = it.claim.byCurrentBrowser
+                ? "✓ RESERVED BY YOU"
+                : "✓ RESERVED BY " + it.claim.guestName.toUpperCase();
+              actionHtml = '<div class="reserved-pill">' + label + "</div>";
+              if (it.claim.byCurrentBrowser) {
+                actionHtml +=
+                  '<button type="button" class="btn-outline btn-compact" data-guest-release="' +
+                  it.id +
+                  ":" +
+                  it.claim.id +
+                  '">Release Reservation</button>';
+              }
+            } else {
+              const multiNote =
+                it.alwaysWelcome && it.claims.length > 0
+                  ? '<p class="helper-text" style="margin:0;color:var(--cypress);font-weight:500;">' +
+                    it.claims.length +
+                    " reserved so far — always welcome</p>"
+                  : "";
+              actionHtml =
+                multiNote +
+                '<button type="button" class="btn-primary" data-guest-reserve="' +
+                it.id +
+                '">RESERVE GIFT</button>';
+            }
+
+            return (
+              '<article class="wish-card">' +
+              '<div class="plate"><span class="plate-index">' +
+              num +
+              '</span><div class="plate-monogram">' +
+              it.monogram +
+              "</div></div>" +
+              '<div class="card-body">' +
+              '<div class="tag-row">' +
+              tags.join("") +
+              "</div>" +
+              '<h2 class="wish-title">' +
+              it.title +
+              "</h2>" +
+              (it.note ? '<p class="wish-note">' + it.note + "</p>" : "") +
+              '<div class="card-foot">' +
+              actionHtml +
+              (it.url
+                ? '<a class="store-link" href="' +
+                  it.url +
+                  '" target="_blank" rel="noopener noreferrer">View at ' +
+                  it.store +
+                  " ↗</a>"
+                : "") +
+              "</div></div></article>"
+            );
+          })
+          .join("");
+
+        document.querySelectorAll("[data-guest-reserve]").forEach((btn) => {
+          btn.addEventListener("click", () => openReserveSheet(btn.getAttribute("data-guest-reserve")));
+        });
+        document.querySelectorAll("[data-guest-release]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [itemId, claimId] = btn.getAttribute("data-guest-release").split(":");
+            releaseClaim(edit.id, itemId, claimId);
+          });
+        });
+
+        const showConfirm = Boolean(state.lastGuestClaim && state.lastGuestClaim.editId === edit.id);
+        byId("guest-confirm-card").classList.toggle("hidden", !showConfirm);
+        if (showConfirm) {
+          byId("guest-confirm-body").textContent =
+            "Other guests will see it’s taken so nobody doubles up. Your pick stays a secret from " +
+            edit.honoree +
+            ".";
+          byId("magic-link-box").value = state.lastGuestClaim.releaseUrl;
+        }
+      }
+
+      function openReserveSheet(itemId) {
+        const edit = currentEdit();
+        const item = edit.items.find((i) => i.id === itemId);
+        if (!item) return;
+        activeReserveItemId = itemId;
+        byId("reserve-recap").textContent = item.title;
+        byId("guest-name-input").value = "";
+        byId("guest-note-input").value = "";
+        byId("guest-opt-in").checked = true;
+        byId("guest-opt-label").textContent =
+          "Allow " + edit.honoree + " to see my name after the birthday for a thank-you note.";
+        byId("reserve-helper").textContent =
+          "Other guests see your name so nobody buys the same gift. " +
+          edit.honoree +
+          " only sees it after the birthday if you allow it.";
+        byId("reserve-backdrop").classList.add("open");
+        setTimeout(() => byId("guest-name-input").focus(), 60);
+      }
+
+      function releaseClaim(editId, itemId, claimId) {
+        const edit = state.edits.find((e) => e.id === editId);
+        if (!edit) return;
+        const item = edit.items.find((i) => i.id === itemId);
+        if (!item) return;
+        if (item.alwaysWelcome) {
+          item.claims = item.claims.filter((c) => c.id !== claimId);
+        } else if (item.claim && item.claim.id === claimId) {
+          item.claim = null;
+        }
+        if (state.lastGuestClaim && state.lastGuestClaim.claimId === claimId) {
+          state.lastGuestClaim = null;
+        }
+        showToast("Reservation released—this gift is open again.");
+        render();
+      }
+
+      function openThankYou(itemId) {
+        const edit = currentEdit();
+        const item = edit.items.find((i) => i.id === itemId);
+        if (!item || !item.claim) return;
+        activeThankYouItemId = itemId;
+        byId("ty-recipient").textContent = "To: " + item.claim.guestName;
+        byId("ty-message").value =
+          "Thank you so much for the " +
+          item.title +
+          "—I love it. So grateful you thought of me.";
+        byId("ty-backdrop").classList.add("open");
+      }
+
+      function downloadIcs() {
+        const edit = currentEdit();
+        const parts = edit.birthdayDate.split("-").map(Number);
+        const now = new Date();
+        let year = now.getFullYear();
+        const candidate = new Date(year, parts[1] - 1, parts[2]);
+        if (candidate < new Date(now.getFullYear(), now.getMonth(), now.getDate())) year += 1;
+        const start =
+          String(year) + String(parts[1]).padStart(2, "0") + String(parts[2]).padStart(2, "0");
+        const endDate = new Date(year, parts[1] - 1, parts[2] + 1);
+        const end =
+          String(endDate.getFullYear()) +
+          String(endDate.getMonth() + 1).padStart(2, "0") +
+          String(endDate.getDate()).padStart(2, "0");
+        const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z/, "Z");
+
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Wishmark//Birthday Edit//EN",
+          "BEGIN:VEVENT",
+          "UID:wishmark-" + edit.slug + "@wishmark.app",
+          "DTSTAMP:" + stamp,
+          "DTSTART;VALUE=DATE:" + start,
+          "DTEND;VALUE=DATE:" + end,
+          "RRULE:FREQ=YEARLY",
+          "SUMMARY:" + edit.honoree + "'s Birthday",
+          "DESCRIPTION:Birthday Edit on Wishmark",
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:" + edit.honoree + "'s birthday is in one week.",
+          "TRIGGER:-P7D",
+          "END:VALARM",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "wishmark-" + edit.slug + "-birthday.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Calendar reminder downloaded.");
+      }
+
+      // Wire events
+      byId("mode-creator").addEventListener("click", () => { state.mode = "creator"; render(); });
+      byId("mode-guest").addEventListener("click", () => { state.mode = "guest"; render(); });
+      byId("nav-edits").addEventListener("click", () => { state.tab = "edits"; render(); });
+      byId("nav-gifts").addEventListener("click", () => { state.tab = "gifts"; render(); });
+
+      byId("guest-switch-edit").addEventListener("click", () => {
+        state.activeEditId = state.activeEditId === "maya-32" ? "leo-8" : "maya-32";
+        state.lastGuestClaim = null;
+        render();
+      });
+
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const edit = currentEdit();
+          edit.spoilerMode = btn.getAttribute("data-mode");
+          if (edit.spoilerMode !== "organizerView") edit.revealed = false;
+          render();
+        });
+      });
+
+      byId("reveal-btn").addEventListener("click", () => {
+        const edit = currentEdit();
+        edit.revealed = true;
+        showToast("Gift givers revealed.");
+        render();
+      });
+
+      byId("share-link-btn").addEventListener("click", () => {
+        const edit = currentEdit();
+        const text =
+          "I put together a few things I’ve been eyeing for my birthday. You can reserve anything right in Safari—no app or login needed, and it stays a surprise for me: https://wishmark.app/e/" +
+          edit.slug;
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        showToast("Private link copied — switching to Safari Guest Card.");
+        setTimeout(() => { state.mode = "guest"; render(); }, 700);
+      });
+
+      // Add Gift + 2.5s auto-fill / fallback
+      byId("open-add-btn").addEventListener("click", () => {
+        byId("add-url").value = "";
+        byId("add-title").value = "";
+        byId("add-note").value = "";
+        byId("add-always").checked = false;
+        byId("fetch-status").classList.add("hidden");
+        byId("fallback-box").classList.add("hidden");
+        byId("add-backdrop").classList.add("open");
+      });
+      byId("cancel-add-btn").addEventListener("click", () => {
+        clearTimeout(fetchTimer);
+        byId("add-backdrop").classList.remove("open");
+      });
+
+      document.querySelectorAll("[data-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          clearTimeout(fetchTimer);
+          const kind = btn.getAttribute("data-sample");
+          byId("fallback-box").classList.add("hidden");
+          byId("fetch-status").classList.remove("hidden");
+          if (kind === "lelabo") {
+            byId("add-url").value = "https://www.lelabofragrances.com/santal-33.html";
+            fetchTimer = setTimeout(() => {
+              byId("fetch-status").classList.add("hidden");
+              byId("add-title").value = "Le Labo Santal 33 Eau de Parfum";
+              byId("add-note").value = "50ml bottle · personalized label";
+            }, 900);
+          } else {
+            byId("add-url").value = "https://atelier-boutique.example/ceramic-carafe";
+            fetchTimer = setTimeout(() => {
+              byId("fetch-status").classList.add("hidden");
+              byId("fallback-box").classList.remove("hidden");
+              byId("add-title").focus();
+            }, 2500);
+          }
+        });
+      });
+
+      byId("add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const edit = currentEdit();
+        const title = byId("add-title").value.trim();
+        if (!title) return;
+        const rawUrl = byId("add-url").value.trim();
+        let store = "custom";
+        try { if (rawUrl) store = new URL(rawUrl).hostname.replace(/^www\./, ""); } catch (_) {}
+        const alwaysWelcome = byId("add-always").checked;
+        edit.items.unshift({
+          id: "itm_" + Date.now(),
+          title,
+          store,
+          url: rawUrl || null,
+          note: byId("add-note").value.trim(),
+          category: "New",
+          monogram: title[0].toUpperCase(),
+          mostWanted: false,
+          alwaysWelcome,
+          claim: null,
+          claims: []
+        });
+        byId("add-backdrop").classList.remove("open");
+        showToast("Saved to " + edit.title + ".");
+        render();
+      });
+
+      // Reserve Gift
+      byId("cancel-reserve-btn").addEventListener("click", () => byId("reserve-backdrop").classList.remove("open"));
+      byId("reserve-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const edit = currentEdit();
+        const item = edit.items.find((i) => i.id === activeReserveItemId);
+        const name = byId("guest-name-input").value.trim();
+        if (!item || !name) return;
+        const claimId = "clm_" + Date.now();
+        const token = "hm_" + Math.random().toString(36).slice(2, 12);
+        const releaseUrl =
+          "https://wishmark.app/e/" + edit.slug + "?release=1&claimId=" + claimId + "&token=" + token;
+        const claimObj = {
+          id: claimId,
+          guestName: name,
+          note: byId("guest-note-input").value.trim(),
+          thankYouOptIn: byId("guest-opt-in").checked,
+          byCurrentBrowser: true,
+          thanked: false,
+          releaseUrl
+        };
+        if (item.alwaysWelcome) item.claims.push(claimObj);
+        else item.claim = claimObj;
+
+        state.lastGuestClaim = { editId: edit.id, itemId: item.id, claimId, releaseUrl };
+        byId("reserve-backdrop").classList.remove("open");
+        showToast("Reserved for you — synced to Creator view.");
+        render();
+      });
+
+      byId("copy-magic-btn").addEventListener("click", () => {
+        if (navigator.clipboard && byId("magic-link-box").value) {
+          navigator.clipboard.writeText(byId("magic-link-box").value).catch(() => {});
+          showToast("Private release link copied.");
+        }
+      });
+      byId("release-last-btn").addEventListener("click", () => {
+        if (!state.lastGuestClaim) return;
+        releaseClaim(state.lastGuestClaim.editId, state.lastGuestClaim.itemId, state.lastGuestClaim.claimId);
+      });
+
+      // Thank You Composer
+      byId("ty-cancel-btn").addEventListener("click", () => byId("ty-backdrop").classList.remove("open"));
+      byId("ty-send-btn").addEventListener("click", () => {
+        const edit = currentEdit();
+        const item = edit.items.find((i) => i.id === activeThankYouItemId);
+        if (item && item.claim) item.claim.thanked = true;
+        byId("ty-backdrop").classList.remove("open");
+        showToast("Thank-you note ready — marked as Thanked.");
+        render();
+      });
+
+      // Calendar & Viral CTA & Report
+      byId("download-ics-btn").addEventListener("click", downloadIcs);
+      byId("viral-create-btn").addEventListener("click", () => { state.mode = "creator"; state.tab = "edits"; render(); });
+      byId("open-report-btn").addEventListener("click", () => byId("report-backdrop").classList.add("open"));
+      byId("cancel-report-btn").addEventListener("click", () => byId("report-backdrop").classList.remove("open"));
+      byId("report-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        byId("report-backdrop").classList.remove("open");
+        showToast("Thanks—we’ve received your report and will review it within 24 hours.");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
